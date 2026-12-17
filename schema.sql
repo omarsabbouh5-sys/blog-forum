@@ -53,9 +53,26 @@ SELECT co.id, co.contenu, co.date_creation, co.article_id, u.nom_utilisateur
 FROM commentaires co
 LEFT JOIN utilisateurs u ON co.utilisateur_id = u.id;
 
--- Vue avec COUNT + GROUP BY (comme l'exercice 1 du cours)
 CREATE OR REPLACE VIEW vue_articles_commentes AS
 SELECT a.id, a.titre, COUNT(co.id) AS nb_commentaires
 FROM articles a
 LEFT JOIN commentaires co ON co.article_id = a.id
 GROUP BY a.id, a.titre;
+DELIMITER |
+
+CREATE TRIGGER defaut_categorie BEFORE INSERT ON articles
+FOR EACH ROW
+BEGIN
+    IF NEW.categorie_id IS NULL THEN
+        SET NEW.categorie_id = 1;
+    END IF;
+END |
+
+CREATE TRIGGER verif_commentaire BEFORE INSERT ON commentaires
+FOR EACH ROW
+BEGIN
+    IF CHAR_LENGTH(TRIM(NEW.contenu)) = 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Le commentaire ne peut pas être vide';
+    END IF;
+END |
