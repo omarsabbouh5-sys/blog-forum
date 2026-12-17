@@ -76,3 +76,21 @@ BEGIN
         SET MESSAGE_TEXT = 'Le commentaire ne peut pas être vide';
     END IF;
 END |
+
+CREATE PROCEDURE ajouter_commentaire(IN p_article_id INT, IN p_utilisateur_id INT, IN p_contenu TEXT)
+BEGIN
+    DECLARE nb INT DEFAULT 0;
+    SELECT COUNT(*) INTO nb FROM articles WHERE id = p_article_id;
+    IF nb = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Article introuvable';
+    ELSE
+        INSERT INTO commentaires (contenu, utilisateur_id, article_id)
+        VALUES (p_contenu, p_utilisateur_id, p_article_id);
+    END IF;
+END |
+
+DELIMITER ;
+
+INSERT INTO articles (titre, contenu, utilisateur_id, categorie_id)
+VALUES ('Bienvenue sur le Forum', 'Ceci est notre tout premier article stocké dans MySQL !', 1, 1);
+CALL ajouter_commentaire(1, 1, 'Premier commentaire !');
