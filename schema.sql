@@ -40,3 +40,22 @@ INSERT INTO utilisateurs (id, nom_utilisateur, email, mot_de_passe)
 VALUES (1, 'Admin', 'admin@test.com', '1234');
 INSERT INTO categories (id, nom) VALUES (1, 'Général'), (2, 'Python'), (3, 'Base de données');
 
+CREATE OR REPLACE VIEW vue_articles AS
+SELECT a.id, a.titre, a.contenu, a.date_creation,
+       a.utilisateur_id, u.nom_utilisateur,
+       a.categorie_id, c.nom AS categorie_nom
+FROM articles a
+LEFT JOIN utilisateurs u ON a.utilisateur_id = u.id
+LEFT JOIN categories c ON a.categorie_id = c.id;
+
+CREATE OR REPLACE VIEW vue_commentaires AS
+SELECT co.id, co.contenu, co.date_creation, co.article_id, u.nom_utilisateur
+FROM commentaires co
+LEFT JOIN utilisateurs u ON co.utilisateur_id = u.id;
+
+-- Vue avec COUNT + GROUP BY (comme l'exercice 1 du cours)
+CREATE OR REPLACE VIEW vue_articles_commentes AS
+SELECT a.id, a.titre, COUNT(co.id) AS nb_commentaires
+FROM articles a
+LEFT JOIN commentaires co ON co.article_id = a.id
+GROUP BY a.id, a.titre;
