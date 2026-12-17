@@ -94,3 +94,8 @@ DELIMITER ;
 INSERT INTO articles (titre, contenu, utilisateur_id, categorie_id)
 VALUES ('Bienvenue sur le Forum', 'Ceci est notre tout premier article stocké dans MySQL !', 1, 1);
 CALL ajouter_commentaire(1, 1, 'Premier commentaire !');
+CREATE USER IF NOT EXISTS 'blog_app'@'localhost' IDENTIFIED BY 'blog_app_pwd';
+GRANT SELECT, INSERT, UPDATE, DELETE ON blog_forum.* TO 'blog_app'@'localhost';
+GRANT EXECUTE ON blog_forum.* TO 'blog_app'@'localhost';  
+CREATE USER IF NOT EXISTS 'blog_lecteur'@'localhost' IDENTIFIED BY 'lecteur_pwd';
+GRANT SELECT ON blog_forum.vue_articles TO 'blog_lecteur'@'localhost';
