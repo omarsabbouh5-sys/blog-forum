@@ -35,3 +35,43 @@ def ecrire(sql: str, params: tuple = ()) -> int:
         return curseur.lastrowid
     finally:
         conn.close()
+        
+def get_articles() -> list[dict]:
+    """Tous les articles, du plus recent au plus ancien (via la vue)."""
+    return lire("SELECT * FROM vue_articles ORDER BY date_creation DESC")
+
+
+def get_article(article_id: int) -> dict | None:
+    """Un article, ou None s'il n'existe pas."""
+    resultat = lire("SELECT * FROM vue_articles WHERE id = %s", (article_id,))
+    return resultat[0] if resultat else None
+
+
+def get_categories() -> list[dict]:
+    return lire("SELECT * FROM categories ORDER BY nom")
+
+
+def creer_article(titre: str, contenu: str, categorie_id: int | None = None,
+                  utilisateur_id: int = UTILISATEUR_PAR_DEFAUT) -> int:
+    """Cree un article. Si categorie_id est None, le trigger met la categorie 1."""
+    return ecrire(
+        "INSERT INTO articles (titre, contenu, utilisateur_id, categorie_id) "
+        "VALUES (%s, %s, %s, %s)",
+        (titre, contenu, utilisateur_id, categorie_id),
+    )
+
+
+def supprimer_article(article_id: int) -> None:
+    """Supprime un article ET ses commentaires : tout ou rien (transaction)."""
+    conn = get_db_connection()
+    try:
+        conn.start_transaction()                     
+        curseur = conn.cursor()
+        curseur.execute("DELETE FROM commentaires WHERE article_id = %s", (article_id,))
+        curseur.execute("DELETE FROM articles WHERE id = %s", (article_id,))
+        conn.commit()                                
+    except mysql.connector.Error:
+        conn.rollback()                               
+        raise
+    finally:
+        conn.close()
