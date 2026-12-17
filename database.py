@@ -75,3 +75,30 @@ def supprimer_article(article_id: int) -> None:
         raise
     finally:
         conn.close()
+
+def get_commentaires(article_id: int) -> list[dict]:
+    return lire(
+        "SELECT * FROM vue_commentaires WHERE article_id = %s ORDER BY date_creation",
+        (article_id,),
+    )
+
+
+def ajouter_commentaire(article_id: int, contenu: str,
+                        utilisateur_id: int = UTILISATEUR_PAR_DEFAUT) -> None:
+    """Appelle la procedure stockee (le trigger refuse les commentaires vides)."""
+    ecrire("CALL ajouter_commentaire(%s, %s, %s)", (article_id, utilisateur_id, contenu))
+
+
+def compter() -> tuple[int, int]:
+    """Retourne (nombre d'articles, nombre de commentaires)."""
+    nb_articles = lire("SELECT COUNT(*) AS n FROM articles")[0]["n"]
+    nb_commentaires = lire("SELECT COUNT(*) AS n FROM commentaires")[0]["n"]
+    return nb_articles, nb_commentaires
+
+
+def get_articles_les_plus_commentes() -> list[dict]:
+    """Article(s) avec le plus de commentaires (vue + MAX, comme l'exercice 1)."""
+    return lire(
+        "SELECT * FROM vue_articles_commentes "
+        "WHERE nb_commentaires = (SELECT MAX(nb_commentaires) FROM vue_articles_commentes)"
+    )
