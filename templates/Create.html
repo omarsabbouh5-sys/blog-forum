@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block titre %}Créer un article - Forum{% endblock %}
+
+{% block contenu %}
+<div class="fil-entete">
+    <h1>Créer un article</h1>
+</div>
+
+<form method="post" class="carte">
+    <div class="carte-corps">
+        <label for="categorie_id" style="margin-top:0">Catégorie</label>
+        <select id="categorie_id" name="categorie_id">
+            <option value="">Choisir une catégorie (Général par défaut)</option>
+            {% for categorie in categories %}
+                <option value="{{ categorie.id }}">c/{{ categorie.nom }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="titre">Titre</label>
+        <input type="text" id="titre" name="titre" maxlength="150"
+               placeholder="Un titre clair et accrocheur"
+               value="{{ request.form.get('titre', '') }}" required>
+
+        <label for="contenu">Texte</label>
+        <textarea id="contenu" name="contenu" rows="10"
+                  placeholder="Qu'avez-vous à partager ?" required>{{ request.form.get('contenu', '') }}</textarea>
+
+        <p style="text-align:right; margin-bottom:0">
+            <a class="btn btn-contour" href="{{ url_for('accueil') }}">Annuler</a>
+            <button type="submit" class="btn">Publier</button>
+        </p>
+    </div>
+</form>
+{% endblock %}

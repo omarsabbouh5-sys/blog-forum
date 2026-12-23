@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}Forum{% endblock %}</title>
+    <script>
+        try {
+            var t = localStorage.getItem('theme');
+            if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    </script>
+    <style>
+        :root {
+            --fond: #dae0e6; --carte: #ffffff; --bordure: #ccc; --texte: #1c1c1c;
+            --texte-doux: #7c7c7c; --accent: #ff4500; --accent-fonce: #e03d00;
+            --lien: #0079d3; --survol: #f6f7f8; --erreur-fond: #fdecea; --erreur: #d93a00;
+        }
+        :root[data-theme="dark"] {
+            --fond: #030303; --carte: #1a1a1b; --bordure: #343536; --texte: #d7dadc;
+            --texte-doux: #818384; --accent: #ff5722; --accent-fonce: #ff7043;
+            --lien: #4fbcff; --survol: #272729; --erreur-fond: #3b1d17; --erreur: #ff8a65;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--fond); color: var(--texte);
+               font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.45; }
+        a { color: var(--lien); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Barre du haut */
+        .topbar { position: sticky; top: 0; z-index: 10; background: var(--carte);
+                  border-bottom: 1px solid var(--bordure); height: 52px; }
+        .topbar-in { max-width: 1100px; margin: 0 auto; height: 100%; padding: 0 16px;
+                     display: flex; align-items: center; gap: 16px; }
+        .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem;
+                color: var(--texte); }
+        .logo:hover { text-decoration: none; }
+        .logo-pastille { width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+                         color: #fff; display: grid; place-items: center; font-weight: 800; }
+        .recherche { flex: 1; }
+        .recherche input { width: 100%; max-width: 560px; padding: 8px 16px; border-radius: 20px;
+                           border: 1px solid var(--bordure); background: var(--survol);
+                           color: var(--texte); font-size: .9rem; }
+        .recherche input:focus { outline: none; border-color: var(--lien); background: var(--carte); }
+        .topbar-liens { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .topbar-liens a.lien { color: var(--texte); padding: 6px 10px; border-radius: 4px;
+                               font-size: .9rem; font-weight: 600; }
+        .topbar-liens a.lien:hover { background: var(--survol); text-decoration: none; }
+        .theme-btn { background: none; border: 1px solid var(--bordure); border-radius: 50%;
+                     width: 34px; height: 34px; cursor: pointer; color: var(--texte); font-size: 1rem; }
+        .theme-btn:hover { background: var(--survol); }
+
+        /* Boutons */
+        .btn { display: inline-block; background: var(--accent); color: #fff; border: none;
+               border-radius: 20px; padding: 7px 18px; font-weight: 700; font-size: .9rem;
+               cursor: pointer; text-align: center; }
+        .btn:hover { background: var(--accent-fonce); text-decoration: none; }
+        .btn-contour { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+        .btn-contour:hover { background: var(--survol); }
+        .btn-danger { background: transparent; color: var(--erreur); border: 1px solid var(--erreur); }
+        .btn-danger:hover { background: var(--erreur-fond); }
+        .btn-petit { padding: 4px 12px; font-size: .8rem; }
+
+        /* Mise en page */
+        .page { max-width: 1100px; margin: 20px auto; padding: 0 16px;
+                display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 24px; }
+        @media (max-width: 860px) { .page { grid-template-columns: 1fr; } .recherche { display: none; } }
+
+        .carte { background: var(--carte); border: 1px solid var(--bordure);
+                 border-radius: 6px; margin-bottom: 12px; }
+        .carte-corps { padding: 12px 16px; }
+        .carte-titre { background: var(--accent); color: #fff; padding: 10px 16px;
+                       border-radius: 6px 6px 0 0; font-weight: 700; font-size: .85rem;
+                       text-transform: uppercase; letter-spacing: .03em; }
+        .meta { color: var(--texte-doux); font-size: .8rem; display: flex; flex-wrap: wrap;
+                align-items: center; gap: 6px; }
+        .meta a { color: var(--texte); font-weight: 700; }
+        .avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--lien);
+                  color: #fff; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 700; }
+        .avatar-grand { width: 36px; height: 36px; font-size: .95rem; }
+
+        /* Posts */
+        .post:hover { border-color: var(--texte-doux); }
+        .post h2 { font-size: 1.1rem; margin: 6px 0; }
+        .post h2 a { color: var(--texte); }
+        .extrait { color: var(--texte); font-size: .92rem; margin: 6px 0 10px; }
+        .post-actions { display: flex; gap: 8px; align-items: center; }
+        .action { color: var(--texte-doux); font-weight: 700; font-size: .8rem; padding: 6px 8px;
+                  border-radius: 4px; }
+        .action:hover { background: var(--survol); text-decoration: none; }
+
+        .fil-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .fil-entete h1 { font-size: 1.1rem; margin: 0; }
+        .vide { text-align: center; padding: 40px 16px; color: var(--texte-doux); }
+
+        /* Formulaires */
+        label { display: block; font-weight: 700; font-size: .85rem; margin: 14px 0 6px; }
+        input[type=text], textarea, select { width: 100%; padding: 10px 12px; border-radius: 4px;
+                 border: 1px solid var(--bordure); background: var(--carte); color: var(--texte);
+                 font-family: inherit; font-size: .95rem; }
+        input[type=text]:focus, textarea:focus, select:focus { outline: none; border-color: var(--lien); }
+        textarea { resize: vertical; }
+
+        /* Messages flash */
+        .flash { background: var(--erreur-fond); color: var(--erreur); border: 1px solid var(--erreur);
+                 border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-size: .9rem; }
+
+        /* Chips categories */
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip { background: var(--survol); border: 1px solid var(--bordure); color: var(--texte);
+                border-radius: 14px; padding: 4px 12px; font-size: .8rem; cursor: pointer; font-family: inherit; }
+        .chip:hover { border-color: var(--lien); }
+        .chip.actif { background: var(--lien); border-color: var(--lien); color: #fff; }
+        .cat { color: var(--texte); font-weight: 700; }
+
+        .sidebar ul { margin: 0; padding-left: 18px; font-size: .85rem; color: var(--texte); }
+        .sidebar p { font-size: .88rem; margin: 0 0 12px; }
+        .sidebar .btn { display: block; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-in">
+            <a class="logo" href="{{ url_for('accueil') }}">
+                <span class="logo-pastille">F</span><span>Forum</span>
+            </a>
+            <div class="recherche">{% block recherche %}{% endblock %}</div>
+            <nav class="topbar-liens">
+                <a class="lien" href="{{ url_for('stats') }}">Statistiques</a>
+                <a class="btn btn-petit" href="{{ url_for('create') }}">+ Créer</a>
+                <button class="theme-btn" id="theme-btn" type="button" title="Changer de thème">&#9680;</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page">
+        <main>
+            {% for message in get_flashed_messages() %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+            {% block contenu %}{% endblock %}
+        </main>
+
+        <aside class="sidebar">
+            {% block sidebar_plus %}{% endblock %}
+            <div class="carte">
+                <div class="carte-titre">À propos</div>
+                <div class="carte-corps">
+                    <p>Bienvenue sur le forum. Partagez vos articles, discutez et commentez avec la communauté.</p>
+                    <a class="btn" href="{{ url_for('create') }}">Créer un article</a>
+                    <a class="btn btn-contour" href="{{ url_for('stats') }}">Voir les statistiques</a>
+                </div>
+            </div>
+            <div class="carte">
+                <div class="carte-titre">Règles</div>
+                <div class="carte-corps">
+                    <ul>
+                        <li>Soyez respectueux</li>
+                        <li>Choisissez la bonne catégorie</li>
+                        <li>Pas de commentaires vides</li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        document.getElementById('theme-btn').addEventListener('click', function () {
+            var racine = document.documentElement;
+            var suivant = racine.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            racine.setAttribute('data-theme', suivant);
+            try { localStorage.setItem('theme', suivant); } catch (e) {}
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

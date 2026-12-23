@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block titre %}Statistiques - Forum{% endblock %}
+
+{% block contenu %}
+<div class="fil-entete">
+    <h1>Statistiques du forum</h1>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px">
+    <div class="carte" style="margin:0">
+        <div class="carte-corps" style="text-align:center; padding:24px 16px">
+            <div style="font-size:2.4rem; font-weight:800; color:var(--accent)">{{ nb_articles }}</div>
+            <div class="meta" style="justify-content:center">Article{{ 's' if nb_articles > 1 }}</div>
+        </div>
+    </div>
+    <div class="carte" style="margin:0">
+        <div class="carte-corps" style="text-align:center; padding:24px 16px">
+            <div style="font-size:2.4rem; font-weight:800; color:var(--lien)">{{ nb_commentaires }}</div>
+            <div class="meta" style="justify-content:center">Commentaire{{ 's' if nb_commentaires > 1 }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="carte">
+    <div class="carte-titre">&#128293; Les plus commentés</div>
+    {% for article in populaires %}
+    <div class="carte-corps" style="display:flex; justify-content:space-between; align-items:center;
+                                    {% if not loop.first %}border-top:1px solid var(--bordure){% endif %}">
+        <a href="{{ url_for('article', article_id=article.id) }}" style="font-weight:600">{{ article.titre }}</a>
+        <span class="chip actif" style="cursor:default">&#128172; {{ article.nb_commentaires }}</span>
+    </div>
+    {% else %}
+    <div class="carte-corps vide">Aucun article pour le moment.</div>
+    {% endfor %}
+</div>
+{% endblock %}

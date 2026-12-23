@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block titre %}{{ article.titre }} - Forum{% endblock %}
+
+{% block contenu %}
+<article class="carte">
+    <div class="carte-corps">
+        <div class="meta">
+            <span class="avatar">{{ (article.nom_utilisateur or '?')[0]|upper }}</span>
+            <span class="cat">c/{{ article.categorie_nom or 'Sans catégorie' }}</span>
+            <span>&bull; Posté par u/{{ article.nom_utilisateur or 'anonyme' }}</span>
+            <span>&bull; {{ article.date_creation.strftime('%d/%m/%Y à %H:%M') }}</span>
+        </div>
+        <h1 style="font-size:1.4rem; margin:10px 0">{{ article.titre }}</h1>
+        <div style="white-space:pre-wrap; font-size:.95rem">{{ article.contenu }}</div>
+
+        <div class="post-actions" style="margin-top:14px">
+            <span class="action">&#128172; {{ commentaires|length }} commentaire{{ 's' if commentaires|length > 1 }}</span>
+            <a class="action" href="{{ url_for('accueil') }}">&larr; Retour</a>
+            <form method="post" action="{{ url_for('supprimer', article_id=article.id) }}"
+                  style="margin-left:auto"
+                  onsubmit="return confirm('Supprimer cet article et tous ses commentaires ?');">
+                <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+            </form>
+        </div>
+    </div>
+</article>
+
+<form method="post" class="carte">
+    <div class="carte-corps">
+        <label for="contenu" style="margin-top:0">Commenter en tant que u/Admin</label>
+        <textarea id="contenu" name="contenu" rows="4" placeholder="Que pensez-vous de cet article ?"></textarea>
+        <p style="text-align:right; margin-bottom:0">
+            <button type="submit" class="btn btn-petit">Commenter</button>
+        </p>
+    </div>
+</form>
+
+<div class="carte">
+    <div class="carte-corps">
+        <strong style="font-size:.9rem">Commentaires ({{ commentaires|length }})</strong>
+    </div>
+    {% for commentaire in commentaires %}
+    <div class="carte-corps" style="border-top:1px solid var(--bordure); display:flex; gap:10px">
+        <span class="avatar avatar-grand">{{ (commentaire.nom_utilisateur or '?')[0]|upper }}</span>
+        <div>
+            <div class="meta">
+                <strong style="color:var(--texte)">u/{{ commentaire.nom_utilisateur or 'anonyme' }}</strong>
+                <span>&bull; {{ commentaire.date_creation.strftime('%d/%m/%Y à %H:%M') }}</span>
+            </div>
+            <div style="white-space:pre-wrap; font-size:.92rem; margin-top:4px">{{ commentaire.contenu }}</div>
+        </div>
+    </div>
+    {% else %}
+    <div class="carte-corps vide" style="border-top:1px solid var(--bordure)">
+        Aucun commentaire pour le moment. Soyez le premier !
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
