@@ -1,97 +1,21 @@
-{% extends 'base.html' %}
-
-{% block titre %}Accueil - Forum{% endblock %}
-
-{% block recherche %}
-    <input type="search" id="recherche" placeholder="Rechercher dans le forum">
-{% endblock %}
-
-{% block contenu %}
-<div class="fil-entete">
-    <h1>Fil d'actualité</h1>
-    <a class="btn btn-petit" href="{{ url_for('create') }}">+ Créer un article</a>
-</div>
-
-<div id="fil">
-    {% for article in articles %}
-    <article class="carte post"
-             data-titre="{{ article.titre|lower }}"
-             data-contenu="{{ article.contenu|lower|truncate(300, True, '') }}"
-             data-categorie="{{ article.categorie_nom or '' }}">
-        <div class="carte-corps">
+{% extends "base.html" %}
+{% block title %}Thoughts{% endblock %}
+{% block content %}
+    <h1 class="page-title">Derniers articles</h1>
+    {% for a in articles %}
+        <article class="card post">
             <div class="meta">
-                <span class="avatar">{{ (article.nom_utilisateur or '?')[0]|upper }}</span>
-                <span class="cat">c/{{ article.categorie_nom or 'Sans catégorie' }}</span>
-                <span>&bull; Posté par u/{{ article.nom_utilisateur or 'anonyme' }}</span>
-                <span>&bull; {{ article.date_creation.strftime('%d/%m/%Y à %H:%M') }}</span>
+                <span class="tag">c/{{ a.categorie_nom or 'Général' }}</span>
+                · Par <strong>{{ a.nom_utilisateur or 'Utilisateur supprimé' }}</strong>
+                · {{ a.date_creation|date_fr }}
             </div>
-            <h2><a href="{{ url_for('article', article_id=article.id) }}">{{ article.titre }}</a></h2>
-            <p class="extrait">{{ article.contenu|truncate(240) }}</p>
-            <div class="post-actions">
-                <a class="action" href="{{ url_for('article', article_id=article.id) }}">&#128172; Commentaires</a>
-                <a class="action" href="{{ url_for('article', article_id=article.id) }}">Lire la suite</a>
+            <h2><a href="{{ url_for('article', article_id=a.id) }}">{{ a.titre }}</a></h2>
+            <p>{{ a.contenu|truncate(220) }}</p>
+            <div class="foot">
+                <a href="{{ url_for('article', article_id=a.id) }}">{{ a.nb_commentaires }} commentaire{{ 's' if a.nb_commentaires != 1 }}</a>
             </div>
-        </div>
-    </article>
+        </article>
     {% else %}
-    <div class="carte vide">
-        <p>Aucun article pour le moment.</p>
-        <a class="btn" href="{{ url_for('create') }}">Créer le premier</a>
-    </div>
+        <div class="card">Aucun article pour le moment. Soyez le premier à publier !</div>
     {% endfor %}
-</div>
-
-<div class="carte vide" id="aucun-resultat" hidden>Aucun article ne correspond à votre recherche.</div>
-{% endblock %}
-
-{% block sidebar_plus %}
-{% set categories = articles|map(attribute='categorie_nom')|reject('none')|unique|sort|list %}
-{% if categories %}
-<div class="carte">
-    <div class="carte-titre">Catégories</div>
-    <div class="carte-corps">
-        <div class="chips">
-            <button type="button" class="chip actif" data-cat="">Toutes</button>
-            {% for cat in categories %}
-                <button type="button" class="chip" data-cat="{{ cat }}">{{ cat }}</button>
-            {% endfor %}
-        </div>
-    </div>
-</div>
-{% endif %}
-{% endblock %}
-
-{% block scripts %}
-<script>
-    (function () {
-        var champ = document.getElementById('recherche');
-        var posts = document.querySelectorAll('#fil .post');
-        var chips = document.querySelectorAll('.chip');
-        var aucun = document.getElementById('aucun-resultat');
-        var categorieActive = '';
-
-        function filtrer() {
-            var q = champ.value.trim().toLowerCase();
-            var visibles = 0;
-            posts.forEach(function (p) {
-                var okTexte = !q || p.dataset.titre.indexOf(q) !== -1 || p.dataset.contenu.indexOf(q) !== -1;
-                var okCat = !categorieActive || p.dataset.categorie === categorieActive;
-                var afficher = okTexte && okCat;
-                p.style.display = afficher ? '' : 'none';
-                if (afficher) visibles++;
-            });
-            aucun.hidden = visibles !== 0 || posts.length === 0;
-        }
-
-        champ.addEventListener('input', filtrer);
-        chips.forEach(function (chip) {
-            chip.addEventListener('click', function () {
-                chips.forEach(function (c) { c.classList.remove('actif'); });
-                chip.classList.add('actif');
-                categorieActive = chip.dataset.cat;
-                filtrer();
-            });
-        });
-    })();
-</script>
 {% endblock %}

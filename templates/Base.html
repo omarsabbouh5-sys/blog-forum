@@ -3,157 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block titre %}Forum{% endblock %}</title>
+    <title>{% block title %}Thoughts{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
     <script>
+        /* applique le thème enregistré avant l'affichage (évite le clignotement) */
         try {
             var t = localStorage.getItem('theme');
-            if (t) document.documentElement.setAttribute('data-theme', t);
+            if (t) { document.documentElement.setAttribute('data-theme', t); }
         } catch (e) {}
     </script>
     <style>
         :root {
-            --fond: #dae0e6; --carte: #ffffff; --bordure: #ccc; --texte: #1c1c1c;
-            --texte-doux: #7c7c7c; --accent: #ff4500; --accent-fonce: #e03d00;
-            --lien: #0079d3; --survol: #f6f7f8; --erreur-fond: #fdecea; --erreur: #d93a00;
+            --bg: #dae0e6; --card: #ffffff; --nav: #ffffff; --text: #1c1c1c;
+            --muted: #6b6f72; --border: #e3e6e8; --accent: #ff4500; --accent-dark: #d93a00;
+            --input: #ffffff; --ok-bg: #e6f6ea; --ok-text: #1b6b34;
+            --err-bg: #fdeaea; --err-text: #a12020;
         }
         :root[data-theme="dark"] {
-            --fond: #030303; --carte: #1a1a1b; --bordure: #343536; --texte: #d7dadc;
-            --texte-doux: #818384; --accent: #ff5722; --accent-fonce: #ff7043;
-            --lien: #4fbcff; --survol: #272729; --erreur-fond: #3b1d17; --erreur: #ff8a65;
+            --bg: #0b0b0c; --card: #1a1a1b; --nav: #1a1a1b; --text: #e6e8ea;
+            --muted: #9a9ea1; --border: #343536; --input: #272729;
+            --ok-bg: #12301b; --ok-text: #8fdca6; --err-bg: #3a1616; --err-text: #f2a2a2;
         }
         * { box-sizing: border-box; }
-        body { margin: 0; background: var(--fond); color: var(--texte);
-               font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.45; }
-        a { color: var(--lien); text-decoration: none; }
-        a:hover { text-decoration: underline; }
+        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg);
+               color: var(--text); line-height: 1.5; }
+        a { color: inherit; }
 
-        /* Barre du haut */
-        .topbar { position: sticky; top: 0; z-index: 10; background: var(--carte);
-                  border-bottom: 1px solid var(--bordure); height: 52px; }
-        .topbar-in { max-width: 1100px; margin: 0 auto; height: 100%; padding: 0 16px;
-                     display: flex; align-items: center; gap: 16px; }
-        .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem;
-                color: var(--texte); }
-        .logo:hover { text-decoration: none; }
-        .logo-pastille { width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
-                         color: #fff; display: grid; place-items: center; font-weight: 800; }
-        .recherche { flex: 1; }
-        .recherche input { width: 100%; max-width: 560px; padding: 8px 16px; border-radius: 20px;
-                           border: 1px solid var(--bordure); background: var(--survol);
-                           color: var(--texte); font-size: .9rem; }
-        .recherche input:focus { outline: none; border-color: var(--lien); background: var(--carte); }
-        .topbar-liens { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-        .topbar-liens a.lien { color: var(--texte); padding: 6px 10px; border-radius: 4px;
-                               font-size: .9rem; font-weight: 600; }
-        .topbar-liens a.lien:hover { background: var(--survol); text-decoration: none; }
-        .theme-btn { background: none; border: 1px solid var(--bordure); border-radius: 50%;
-                     width: 34px; height: 34px; cursor: pointer; color: var(--texte); font-size: 1rem; }
-        .theme-btn:hover { background: var(--survol); }
+        /* ---- barre de navigation ---- */
+        .navbar { position: sticky; top: 0; z-index: 10; background: var(--nav);
+                  border-bottom: 1px solid var(--border); }
+        .navbar-inner { max-width: 1000px; margin: 0 auto; padding: 8px 16px; display: flex;
+                        align-items: center; gap: 14px; }
+        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none;
+                 font-size: 1.35rem; font-weight: 700; margin-right: auto; }
+        .brand img { width: 38px; height: 38px; display: block; }
+        .nav-link { text-decoration: none; font-weight: 600; padding: 6px 4px; }
+        .nav-link:hover { color: var(--accent); }
+        .user-name { font-weight: 600; }
+        .badge { background: var(--accent); color: #fff; font-size: .7rem; font-weight: 700;
+                 border-radius: 999px; padding: 2px 8px; margin-left: 4px; vertical-align: middle; }
+        .btn, .btn-outline { display: inline-block; border-radius: 999px; padding: 8px 18px;
+                 font-weight: 700; font-size: .95rem; text-decoration: none; cursor: pointer;
+                 border: 2px solid var(--accent); font-family: inherit; text-align: center; }
+        .btn { background: var(--accent); color: #fff; }
+        .btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+        .btn-outline { background: transparent; color: var(--accent); }
+        .btn-outline:hover { background: var(--accent); color: #fff; }
+        .btn-small { padding: 4px 12px; font-size: .8rem; }
+        .btn-danger { border-color: #c62828; color: #c62828; background: transparent; }
+        .btn-danger:hover { background: #c62828; color: #fff; border-color: #c62828; }
+        .btn-block { display: block; width: 100%; margin-top: 10px; }
+        .btn-link { background: none; border: none; padding: 6px 4px; cursor: pointer;
+                    font: inherit; font-weight: 600; color: var(--muted); }
+        .btn-link:hover { color: var(--accent); }
+        .theme-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+                     background: var(--card); color: var(--text); font-size: 1.1rem; cursor: pointer; }
+        .inline-form { display: inline; margin: 0; }
 
-        /* Boutons */
-        .btn { display: inline-block; background: var(--accent); color: #fff; border: none;
-               border-radius: 20px; padding: 7px 18px; font-weight: 700; font-size: .9rem;
-               cursor: pointer; text-align: center; }
-        .btn:hover { background: var(--accent-fonce); text-decoration: none; }
-        .btn-contour { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-        .btn-contour:hover { background: var(--survol); }
-        .btn-danger { background: transparent; color: var(--erreur); border: 1px solid var(--erreur); }
-        .btn-danger:hover { background: var(--erreur-fond); }
-        .btn-petit { padding: 4px 12px; font-size: .8rem; }
+        /* ---- mise en page ---- */
+        .layout { max-width: 1000px; margin: 24px auto; padding: 0 16px; display: grid;
+                  grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+        @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .navbar-inner { flex-wrap: wrap; } }
+        .page-title { margin: 0 0 14px; font-size: 1.4rem; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+                padding: 18px 20px; margin-bottom: 14px; }
+        .side-card { padding: 0; overflow: hidden; }
+        .side-card h3 { margin: 0; background: var(--accent); color: #fff; padding: 12px 20px;
+                        font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; }
+        .side-card .side-body { padding: 16px 20px; }
+        .side-card ul { margin: 0; padding-left: 18px; }
 
-        /* Mise en page */
-        .page { max-width: 1100px; margin: 20px auto; padding: 0 16px;
-                display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 24px; }
-        @media (max-width: 860px) { .page { grid-template-columns: 1fr; } .recherche { display: none; } }
+        /* ---- articles ---- */
+        .meta { color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
+        .tag { background: var(--bg); color: var(--text); border-radius: 999px; padding: 2px 10px;
+               font-weight: 600; font-size: .8rem; }
+        .post h2 { margin: 4px 0 8px; font-size: 1.25rem; }
+        .post h2 a { text-decoration: none; }
+        .post h2 a:hover { color: var(--accent); }
+        .post p { margin: 0 0 10px; white-space: pre-wrap; word-wrap: break-word; }
+        .foot { display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: .9rem; }
+        .foot a { text-decoration: none; font-weight: 600; }
+        .foot a:hover { color: var(--accent); }
+        .article-content { white-space: pre-wrap; word-wrap: break-word; margin: 14px 0; font-size: 1.05rem; }
+        .comment { border-top: 1px solid var(--border); padding: 12px 0; }
+        .comment p { margin: 4px 0 0; white-space: pre-wrap; word-wrap: break-word; }
+        .comment-head { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+                        color: var(--muted); font-size: .85rem; }
+        .comment-head strong { color: var(--text); }
 
-        .carte { background: var(--carte); border: 1px solid var(--bordure);
-                 border-radius: 6px; margin-bottom: 12px; }
-        .carte-corps { padding: 12px 16px; }
-        .carte-titre { background: var(--accent); color: #fff; padding: 10px 16px;
-                       border-radius: 6px 6px 0 0; font-weight: 700; font-size: .85rem;
-                       text-transform: uppercase; letter-spacing: .03em; }
-        .meta { color: var(--texte-doux); font-size: .8rem; display: flex; flex-wrap: wrap;
-                align-items: center; gap: 6px; }
-        .meta a { color: var(--texte); font-weight: 700; }
-        .avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--lien);
-                  color: #fff; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 700; }
-        .avatar-grand { width: 36px; height: 36px; font-size: .95rem; }
+        /* ---- formulaires ---- */
+        label { display: block; font-weight: 700; margin: 14px 0 6px; }
+        input[type=text], input[type=email], input[type=password], select, textarea {
+            width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
+            background: var(--input); border: 1px solid var(--border); border-radius: 6px; }
+        input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+        textarea { min-height: 220px; resize: vertical; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+        .form-narrow { max-width: 460px; }
+        .help { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+        .auth-switch { margin-top: 16px; color: var(--muted); }
+        .auth-switch a { color: var(--accent); font-weight: 700; }
 
-        /* Posts */
-        .post:hover { border-color: var(--texte-doux); }
-        .post h2 { font-size: 1.1rem; margin: 6px 0; }
-        .post h2 a { color: var(--texte); }
-        .extrait { color: var(--texte); font-size: .92rem; margin: 6px 0 10px; }
-        .post-actions { display: flex; gap: 8px; align-items: center; }
-        .action { color: var(--texte-doux); font-weight: 700; font-size: .8rem; padding: 6px 8px;
-                  border-radius: 4px; }
-        .action:hover { background: var(--survol); text-decoration: none; }
+        /* ---- messages ---- */
+        .flash { border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-weight: 600; }
+        .flash-succes { background: var(--ok-bg); color: var(--ok-text); }
+        .flash-erreur { background: var(--err-bg); color: var(--err-text); }
 
-        .fil-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .fil-entete h1 { font-size: 1.1rem; margin: 0; }
-        .vide { text-align: center; padding: 40px 16px; color: var(--texte-doux); }
-
-        /* Formulaires */
-        label { display: block; font-weight: 700; font-size: .85rem; margin: 14px 0 6px; }
-        input[type=text], textarea, select { width: 100%; padding: 10px 12px; border-radius: 4px;
-                 border: 1px solid var(--bordure); background: var(--carte); color: var(--texte);
-                 font-family: inherit; font-size: .95rem; }
-        input[type=text]:focus, textarea:focus, select:focus { outline: none; border-color: var(--lien); }
-        textarea { resize: vertical; }
-
-        /* Messages flash */
-        .flash { background: var(--erreur-fond); color: var(--erreur); border: 1px solid var(--erreur);
-                 border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-size: .9rem; }
-
-        /* Chips categories */
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .chip { background: var(--survol); border: 1px solid var(--bordure); color: var(--texte);
-                border-radius: 14px; padding: 4px 12px; font-size: .8rem; cursor: pointer; font-family: inherit; }
-        .chip:hover { border-color: var(--lien); }
-        .chip.actif { background: var(--lien); border-color: var(--lien); color: #fff; }
-        .cat { color: var(--texte); font-weight: 700; }
-
-        .sidebar ul { margin: 0; padding-left: 18px; font-size: .85rem; color: var(--texte); }
-        .sidebar p { font-size: .88rem; margin: 0 0 12px; }
-        .sidebar .btn { display: block; margin-bottom: 8px; }
+        /* ---- statistiques ---- */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+        .stat { text-align: center; margin: 0; }
+        .stat .nombre { font-size: 2rem; font-weight: 800; color: var(--accent); }
+        .muted { color: var(--muted); }
     </style>
 </head>
 <body>
-    <header class="topbar">
-        <div class="topbar-in">
-            <a class="logo" href="{{ url_for('accueil') }}">
-                <span class="logo-pastille">F</span><span>Forum</span>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a class="brand" href="{{ url_for('accueil') }}">
+                <img src="{{ url_for('static', filename='logo.svg') }}" alt="Logo Thoughts">
+                <span>Thoughts</span>
             </a>
-            <div class="recherche">{% block recherche %}{% endblock %}</div>
-            <nav class="topbar-liens">
-                <a class="lien" href="{{ url_for('stats') }}">Statistiques</a>
-                <a class="btn btn-petit" href="{{ url_for('create') }}">+ Créer</a>
-                <button class="theme-btn" id="theme-btn" type="button" title="Changer de thème">&#9680;</button>
-            </nav>
+            <a class="nav-link" href="{{ url_for('stats') }}">Statistiques</a>
+            <a class="btn btn-small" href="{{ url_for('create') }}">+ Créer</a>
+            {% if user %}
+                <span class="user-name">{{ user.nom_utilisateur }}{% if user.role == 'admin' %}<span class="badge">Admin</span>{% endif %}</span>
+                <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+                    <button class="btn-link" type="submit">Déconnexion</button>
+                </form>
+            {% else %}
+                <a class="nav-link" href="{{ url_for('login') }}">Se connecter</a>
+                <a class="btn-outline btn-small" href="{{ url_for('register') }}">S’inscrire</a>
+            {% endif %}
+            <button class="theme-btn" type="button" id="theme-toggle" title="Changer de thème" aria-label="Changer de thème">&#9680;</button>
         </div>
     </header>
 
-    <div class="page">
+    <div class="layout">
         <main>
-            {% for message in get_flashed_messages() %}
-                <div class="flash">{{ message }}</div>
-            {% endfor %}
-            {% block contenu %}{% endblock %}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for categorie, message in messages %}
+                    <div class="flash flash-{{ categorie }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+            {% block content %}{% endblock %}
         </main>
 
-        <aside class="sidebar">
-            {% block sidebar_plus %}{% endblock %}
-            <div class="carte">
-                <div class="carte-titre">À propos</div>
-                <div class="carte-corps">
-                    <p>Bienvenue sur le forum. Partagez vos articles, discutez et commentez avec la communauté.</p>
-                    <a class="btn" href="{{ url_for('create') }}">Créer un article</a>
-                    <a class="btn btn-contour" href="{{ url_for('stats') }}">Voir les statistiques</a>
+        <aside>
+            <div class="card side-card">
+                <h3>À propos</h3>
+                <div class="side-body">
+                    <p style="margin-top:0">Bienvenue sur Thoughts. Partagez vos idées, discutez et commentez avec la communauté.</p>
+                    <a class="btn btn-block" href="{{ url_for('create') }}">Créer un article</a>
+                    <a class="btn-outline btn-block" href="{{ url_for('stats') }}">Voir les statistiques</a>
                 </div>
             </div>
-            <div class="carte">
-                <div class="carte-titre">Règles</div>
-                <div class="carte-corps">
+            <div class="card side-card">
+                <h3>Règles</h3>
+                <div class="side-body">
                     <ul>
                         <li>Soyez respectueux</li>
                         <li>Choisissez la bonne catégorie</li>
@@ -165,13 +171,12 @@
     </div>
 
     <script>
-        document.getElementById('theme-btn').addEventListener('click', function () {
-            var racine = document.documentElement;
-            var suivant = racine.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            racine.setAttribute('data-theme', suivant);
-            try { localStorage.setItem('theme', suivant); } catch (e) {}
+        document.getElementById('theme-toggle').addEventListener('click', function () {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('theme', next); } catch (e) {}
         });
     </script>
-    {% block scripts %}{% endblock %}
 </body>
 </html>

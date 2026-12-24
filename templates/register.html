@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}S’inscrire · Thoughts{% endblock %}
+{% block content %}
+    <h1 class="page-title">S’inscrire</h1>
+    <div class="card form-narrow">
+        <form method="post">
+            <label for="nom_utilisateur" style="margin-top:0">Nom d’utilisateur</label>
+            <input type="text" id="nom_utilisateur" name="nom_utilisateur" required maxlength="30"
+                   autocomplete="username" value="{{ form.get('nom_utilisateur', '') }}">
+            <div class="help">3 à 30 caractères : lettres, chiffres, _ . -</div>
+
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email" required maxlength="100"
+                   autocomplete="email" value="{{ form.get('email', '') }}">
+
+            <label for="mot_de_passe">Mot de passe</label>
+            <input type="password" id="mot_de_passe" name="mot_de_passe" required
+                   autocomplete="new-password">
+            <div class="help">6 caractères minimum</div>
+
+            <label for="confirmation">Confirmer le mot de passe</label>
+            <input type="password" id="confirmation" name="confirmation" required
+                   autocomplete="new-password">
+
+            <button class="btn btn-block" type="submit" style="margin-top:20px">S’inscrire</button>
+        </form>
+        <p class="auth-switch">Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a></p>
+    </div>
+{% endblock %}

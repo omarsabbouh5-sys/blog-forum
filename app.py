@@ -74,6 +74,7 @@ def accueil():
     return render_template('index.html', articles=get_articles())
 
 
+
 @app.route('/create', methods=('GET', 'POST'))
 @login_required
 def create():
@@ -82,11 +83,11 @@ def create():
         contenu = request.form['contenu'].strip()
         categorie_id = request.form.get('categorie_id')
         if not titre or not contenu:
-            flash("Le titre et le contenu sont obligatoires")
+            flash("Le titre et le contenu sont obligatoires", "erreur")
         else:
             creer_article(titre, contenu, int(categorie_id) if categorie_id else None)
             return redirect(url_for('accueil'))
-    return render_template('create.html', categories=get_categories())
+    return render_template('create.html', categories=get_categories(), form=request.form)
 
 
 @app.route('/article/<int:article_id>', methods=('GET', 'POST'))

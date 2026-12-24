@@ -47,12 +47,12 @@ VALUES (1, 'o-h', 'admin@thoughts.com', 'omar w hamza wa3rin', 'admin');
 
 
 INSERT INTO categories (id, nom) VALUES
-    (1, 'Général'),
-    (2, 'Réflexions'),
-    (3, 'Technologie'),
-    (4, 'Éducation'),
-    (5, 'Société'),
-    (6, 'Culture');
+    (1,'Général'),
+    (2,'Réflexions'),
+    (3,'Technologie'),
+    (4,'Éducation'),
+    (5,'Société'),
+    (6,'Culture');
 
 
 CREATE OR REPLACE VIEW vue_articles AS

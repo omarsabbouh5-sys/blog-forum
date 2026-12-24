@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Se connecter · Thoughts{% endblock %}
+{% block content %}
+    <h1 class="page-title">Se connecter</h1>
+    <div class="card form-narrow">
+        <form method="post">
+            <input type="hidden" name="suivant" value="{{ suivant }}">
+
+            <label for="nom_utilisateur" style="margin-top:0">Nom d’utilisateur</label>
+            <input type="text" id="nom_utilisateur" name="nom_utilisateur" required
+                   autocomplete="username" value="{{ form.get('nom_utilisateur', '') }}">
+
+            <label for="mot_de_passe">Mot de passe</label>
+            <input type="password" id="mot_de_passe" name="mot_de_passe" required
+                   autocomplete="current-password">
+
+            <button class="btn btn-block" type="submit" style="margin-top:20px">Se connecter</button>
+        </form>
+        <p class="auth-switch">Pas encore de compte ? <a href="{{ url_for('register') }}">S’inscrire</a></p>
+    </div>
+{% endblock %}

@@ -1,60 +1,59 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% block title %}{{ article.titre }} · Thoughts{% endblock %}
+{% block content %}
+    <p><a href="{{ url_for('accueil') }}" class="muted">← Retour aux articles</a></p>
 
-{% block titre %}{{ article.titre }} - Forum{% endblock %}
-
-{% block contenu %}
-<article class="carte">
-    <div class="carte-corps">
+    <article class="card post">
         <div class="meta">
-            <span class="avatar">{{ (article.nom_utilisateur or '?')[0]|upper }}</span>
-            <span class="cat">c/{{ article.categorie_nom or 'Sans catégorie' }}</span>
-            <span>&bull; Posté par u/{{ article.nom_utilisateur or 'anonyme' }}</span>
-            <span>&bull; {{ article.date_creation.strftime('%d/%m/%Y à %H:%M') }}</span>
+            <span class="tag">c/{{ article.categorie_nom or 'Général' }}</span>
+            · Par <strong>{{ article.nom_utilisateur or 'Utilisateur supprimé' }}</strong>
+            · {{ article.date_creation|date_fr }}
         </div>
-        <h1 style="font-size:1.4rem; margin:10px 0">{{ article.titre }}</h1>
-        <div style="white-space:pre-wrap; font-size:.95rem">{{ article.contenu }}</div>
+        <h2>{{ article.titre }}</h2>
+        <div class="article-content">{{ article.contenu }}</div>
 
-        <div class="post-actions" style="margin-top:14px">
-            <span class="action">&#128172; {{ commentaires|length }} commentaire{{ 's' if commentaires|length > 1 }}</span>
-            <a class="action" href="{{ url_for('accueil') }}">&larr; Retour</a>
+        {% if peut_supprimer(article.utilisateur_id) %}
             <form method="post" action="{{ url_for('supprimer', article_id=article.id) }}"
-                  style="margin-left:auto"
                   onsubmit="return confirm('Supprimer cet article et tous ses commentaires ?');">
-                <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+                <button class="btn-outline btn-danger btn-small" type="submit">
+                    Supprimer l’article{% if user and user.role == 'admin' and user.id != article.utilisateur_id %} (admin){% endif %}
+                </button>
             </form>
-        </div>
-    </div>
-</article>
+        {% endif %}
+    </article>
 
-<form method="post" class="carte">
-    <div class="carte-corps">
-        <label for="contenu" style="margin-top:0">Commenter en tant que u/Admin</label>
-        <textarea id="contenu" name="contenu" rows="4" placeholder="Que pensez-vous de cet article ?"></textarea>
-        <p style="text-align:right; margin-bottom:0">
-            <button type="submit" class="btn btn-petit">Commenter</button>
-        </p>
-    </div>
-</form>
+    <section class="card">
+        <h2 style="margin-top:0">Commentaires ({{ commentaires|length }})</h2>
 
-<div class="carte">
-    <div class="carte-corps">
-        <strong style="font-size:.9rem">Commentaires ({{ commentaires|length }})</strong>
-    </div>
-    {% for commentaire in commentaires %}
-    <div class="carte-corps" style="border-top:1px solid var(--bordure); display:flex; gap:10px">
-        <span class="avatar avatar-grand">{{ (commentaire.nom_utilisateur or '?')[0]|upper }}</span>
-        <div>
-            <div class="meta">
-                <strong style="color:var(--texte)">u/{{ commentaire.nom_utilisateur or 'anonyme' }}</strong>
-                <span>&bull; {{ commentaire.date_creation.strftime('%d/%m/%Y à %H:%M') }}</span>
+        {% for c in commentaires %}
+            <div class="comment">
+                <div class="comment-head">
+                    <span><strong>{{ c.nom_utilisateur or 'Utilisateur supprimé' }}</strong> · {{ c.date_creation|date_fr }}</span>
+                    {% if peut_supprimer(c.utilisateur_id) %}
+                        <form class="inline-form" method="post"
+                              action="{{ url_for('supprimer_un_commentaire', commentaire_id=c.id) }}"
+                              onsubmit="return confirm('Supprimer ce commentaire ?');">
+                            <button class="btn-outline btn-danger btn-small" type="submit">Supprimer</button>
+                        </form>
+                    {% endif %}
+                </div>
+                <p>{{ c.contenu }}</p>
             </div>
-            <div style="white-space:pre-wrap; font-size:.92rem; margin-top:4px">{{ commentaire.contenu }}</div>
-        </div>
-    </div>
-    {% else %}
-    <div class="carte-corps vide" style="border-top:1px solid var(--bordure)">
-        Aucun commentaire pour le moment. Soyez le premier !
-    </div>
-    {% endfor %}
-</div>
+        {% else %}
+            <p class="muted">Aucun commentaire pour le moment.</p>
+        {% endfor %}
+
+        <h3>Ajouter un commentaire</h3>
+        {% if user %}
+            <form method="post">
+                <textarea name="contenu" style="min-height:100px" placeholder="Votre commentaire…"></textarea>
+                <div class="form-actions">
+                    <button class="btn" type="submit">Commenter</button>
+                </div>
+            </form>
+        {% else %}
+            <p class="muted"><a href="{{ url_for('login', suivant=request.path) }}" style="color:var(--accent);font-weight:700">Connectez-vous</a>
+               ou <a href="{{ url_for('register') }}" style="color:var(--accent);font-weight:700">inscrivez-vous</a> pour commenter.</p>
+        {% endif %}
+    </section>
 {% endblock %}
